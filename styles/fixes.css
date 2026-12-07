@@ -1,0 +1,667 @@
+/* =========================================================
+   App Launcher — visual fixes only
+   This file intentionally overrides presentation only.
+   No launcher logic / IPC / data behavior is changed.
+   ========================================================= */
+
+:root {
+  --ui-radius: 10px;
+}
+
+/* ---------- Global sizing / scrolling ---------- */
+html,
+body {
+  min-width: 0;
+  min-height: 0;
+}
+
+button,
+select,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.45);
+  outline-offset: 2px;
+}
+
+/* ---------- Header / hero ---------- */
+.hero {
+  align-items: flex-end;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.hero-actions .primary-btn,
+.hero-actions .secondary-btn {
+  white-space: nowrap;
+}
+
+.section-heading {
+  max-width: 1160px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  margin: 7px 0 0;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+}
+
+/* ---------- Quick actions ----------
+   There are four actions, so keep them on one clean row on desktop.
+*/
+.quick-actions {
+  max-width: 1160px;
+  margin-left: auto;
+  margin-right: auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+.quick-action {
+  min-width: 0;
+  min-height: 54px;
+  overflow: hidden;
+}
+
+.quick-action > div {
+  min-width: 0;
+}
+
+.quick-action strong,
+.quick-action small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+  align-items: stretch;
+}
+
+.toolbar-actions {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.profile-select {
+  min-width: 92px;
+  max-width: 150px;
+}
+
+/* ---------- Multi Launch ----------
+   These classes had no dedicated theme-independent styling.
+*/
+.multi-launch-section {
+  max-width: 1160px;
+  margin: 0 auto 24px;
+}
+
+.multi-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.multi-launch-card {
+  position: relative;
+  min-height: 148px;
+  padding: 20px 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    background 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.multi-launch-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+  background: var(--card-hover);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+
+.multi-launch-card.launching {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(var(--accent-rgb), 0.12),
+    0 12px 34px rgba(var(--accent-rgb), 0.12);
+}
+
+.multi-launch-menu {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 13px;
+  letter-spacing: 2px;
+  z-index: 2;
+}
+
+.multi-launch-menu:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.multi-launch-icon {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 15px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--icon-bg-1), var(--icon-bg-2));
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 25px;
+  overflow: visible;
+}
+
+.multi-launch-icon img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+}
+
+.multi-launch-icon i {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--card);
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.multi-launch-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.multi-launch-meta {
+  margin-top: 5px;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+/* ---------- Multi Launch editor ---------- */
+.multi-launch-editor {
+  width: 620px;
+  max-width: calc(100vw - 28px);
+}
+
+.multi-launch-picker {
+  max-height: min(46vh, 360px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding-right: 3px;
+}
+
+.multi-picker-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 9px;
+}
+
+.multi-picker-title strong {
+  font-size: 11px;
+  color: var(--text);
+}
+
+.multi-picker-title span {
+  color: var(--muted-2);
+  font-size: 8.5px;
+}
+
+.multi-picker-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 16px 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.015);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.multi-picker-row:hover {
+  border-color: var(--border-hover);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.multi-picker-row.selected {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.07);
+}
+
+.multi-picker-row input {
+  accent-color: var(--accent);
+}
+
+.multi-picker-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--icon-bg-1);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.multi-picker-icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.multi-picker-row strong,
+.multi-picker-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-picker-row strong {
+  color: var(--text);
+  font-size: 9.5px;
+}
+
+.multi-picker-row small {
+  margin-top: 3px;
+  color: var(--muted-2);
+  font-size: 7.5px;
+}
+
+.multi-launch-empty {
+  grid-column: 1 / -1;
+  padding: 26px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+/* ---------- Modals ----------
+   Keep tall settings/content inside the viewport instead of clipping.
+*/
+.modal {
+  padding: 14px;
+}
+
+.modal-card {
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.settings-pro {
+  max-height: calc(100vh - 28px);
+}
+
+.settings-page {
+  min-height: 0;
+}
+
+.settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  backdrop-filter: blur(12px);
+}
+
+.modal-actions {
+  flex-wrap: wrap;
+}
+
+.modal-actions > span {
+  flex: 1 1 auto;
+}
+
+/* ---------- Settings layout ---------- */
+.profile-manager {
+  grid-template-columns: minmax(120px, 1.1fr) minmax(120px, 1fr) auto auto auto;
+}
+
+.profile-manager > * {
+  min-width: 0;
+}
+
+.settings-row-card > div {
+  min-width: 0;
+}
+
+.settings-row-card kbd {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.usage-card {
+  min-width: 0;
+}
+
+.usage-card > div {
+  min-width: 0;
+}
+
+/* ---------- Lock / drag overlay ---------- */
+.lock-card {
+  max-width: calc(100vw - 28px);
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+}
+
+.drag-overlay {
+  inset: 10px;
+}
+
+/* ---------- Scrollbars for custom panels ---------- */
+.multi-launch-picker::-webkit-scrollbar,
+.modal-card::-webkit-scrollbar,
+.content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.multi-launch-picker::-webkit-scrollbar-thumb,
+.modal-card::-webkit-scrollbar-thumb,
+.content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1050px) {
+  .content {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .hero {
+    gap: 18px;
+  }
+
+  .hero-actions {
+    max-width: 280px;
+  }
+
+  .profile-manager {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile-manager > button {
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 850px) {
+  .hero {
+    align-items: flex-start;
+  }
+
+  .hero-actions {
+    max-width: none;
+  }
+
+  .multi-launch-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .multi-launch-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .content {
+    padding: 24px 14px 36px;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .quick-action {
+    min-height: 50px;
+    padding: 9px 10px;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .primary-btn,
+  .hero-actions .secondary-btn {
+    flex: 1 1 0;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .toolbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1fr 1fr;
+    gap: 6px;
+  }
+
+  .profile-select {
+    max-width: none;
+    width: 100%;
+  }
+
+  .multi-launch-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .multi-launch-card {
+    min-height: 136px;
+    padding: 16px;
+  }
+
+  .multi-launch-picker {
+    max-height: 42vh;
+  }
+
+  .settings-pro {
+    padding: 14px;
+  }
+
+  .settings-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .settings-tab {
+    flex: 0 0 auto;
+    min-width: 82px;
+  }
+
+  .settings-grid-2,
+  .profile-manager {
+    grid-template-columns: 1fr;
+  }
+
+  .lock-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lock-actions input {
+    grid-column: 1 / -1;
+  }
+
+  .usage-card {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+    padding: 20px;
+  }
+}
+
+@media (max-width: 430px) {
+  .quick-actions,
+  .multi-launch-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .toolbar-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .toolbar-actions .profile-select {
+    grid-column: 1 / -1;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .modal-actions > span {
+    display: none;
+  }
+}
+
+
+/* ---------- Refined cross-theme finish ---------- */
+.apps-grid {
+  perspective: 900px;
+}
+.app-card {
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+}
+.quick-action:hover, .tool-btn:hover, .secondary-btn:hover, .primary-btn:hover {
+  box-shadow: 0 10px 26px rgba(var(--accent-rgb), 0.10);
+}
+.side-item.active {
+  box-shadow: inset 3px 0 0 var(--accent), 0 5px 18px rgba(var(--accent-rgb), 0.07);
+}
+.search-box:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.42);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.07), 0 12px 30px rgba(0,0,0,.12);
+}
+
+
+/* ---------- Quick Launch ---------- */
+.quick-launch-section {
+  max-width: 1160px;
+  margin: 0 auto 20px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface, rgba(255,255,255,.025));
+}
+.quick-launch-heading {
+  margin-bottom: 12px;
+}
+.quick-launch-heading p {
+  margin: 5px 0 0;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+.quick-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.quick-launch-card, .quick-launch-empty {
+  min-width: 0;
+  min-height: 72px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255,255,255,.018);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.quick-launch-card:hover, .quick-launch-empty:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(255,255,255,.045);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.quick-launch-icon {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px;
+  display: grid; place-items: center; overflow: hidden;
+  background: rgba(255,255,255,.06);
+}
+.quick-launch-icon img { width: 100%; height: 100%; object-fit: contain; }
+.quick-launch-default { font-size: 18px; opacity: .7; }
+.quick-launch-info { min-width: 0; flex: 1; }
+.quick-launch-info strong, .quick-launch-info small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.quick-launch-info strong { font-size: 11px; }
+.quick-launch-info small { margin-top: 3px; color: var(--muted-2); font-size: 9px; }
+.quick-launch-star { margin-left: auto; color: var(--accent); font-size: 12px; }
+.quick-launch-empty { grid-column: 1 / -1; justify-content: center; min-height: 64px; }
+.quick-launch-empty span { font-size: 20px; }
+.quick-launch-empty strong { font-size: 11px; }
+.quick-launch-empty small { color: var(--muted-2); font-size: 9px; }
+@media (max-width: 1050px) { .quick-launch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .quick-launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

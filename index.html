@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App Launcher</title>
+    <link id="themeStylesheet" rel="stylesheet" href="styles/classic.css" />
+    <link rel="stylesheet" href="styles/fixes.css" />
+    <style>
+      /* Compact professional settings */
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+      .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.018);
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease,
+          background 0.2s ease;
+      }
+      .quick-action:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: rgba(255, 255, 255, 0.045);
+      }
+      .quick-action > span {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 14px;
+      }
+      .quick-action strong {
+        display: block;
+        font-size: 10px;
+      }
+      .quick-action small {
+        display: block;
+        color: var(--muted-2);
+        font-size: 8px;
+        margin-top: 2px;
+      }
+      @media (max-width: 700px) {
+        .quick-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+      .settings-card {
+        width: 650px;
+        max-width: calc(100vw - 32px);
+        padding: 22px;
+      }
+      .settings-card .modal-head {
+        margin-bottom: 16px;
+      }
+      .settings-card .modal-head h2 {
+        font-size: 19px;
+      }
+      .settings-intro {
+        color: var(--muted-2);
+        font-size: 10px;
+        margin-top: 4px;
+      }
+      .settings-block {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .settings-block:last-of-type {
+        border-bottom: 0;
+      }
+      .settings-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+      .settings-label strong {
+        font-size: 12px;
+        letter-spacing: 0.2px;
+      }
+      .settings-label span {
+        color: var(--muted-2);
+        font-size: 9.5px;
+      }
+      .theme-switcher {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .theme-choice {
+        min-width: 0;
+        min-height: 58px;
+        padding: 9px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.018);
+        color: var(--muted);
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .theme-choice:hover {
+        transform: translateY(-2px);
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .theme-choice.active {
+        color: var(--text);
+        border-color: var(--accent);
+        background: rgba(255, 255, 255, 0.055);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.16),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      }
+      .theme-preview {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+      .theme-preview::after {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 7px;
+        left: 10px;
+        top: 14px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+      }
+      .theme-preview[data-theme="classic"] {
+        background: linear-gradient(135deg, #2b1b12, #c88a43);
+      }
+      .theme-preview[data-theme="light"] {
+        background: linear-gradient(135deg, #f8f4ec, #df7d5d);
+      }
+      .theme-preview[data-theme="dark"] {
+        background: linear-gradient(135deg, #020506, #20e69c);
+      }
+      .theme-preview[data-theme="normal"] {
+        background: linear-gradient(135deg, #07111f, #38bdf8);
+      }
+      .theme-preview[data-theme="elegant"] {
+        background: linear-gradient(135deg, #17162a, #d7b47c);
+      }
+      .theme-preview[data-theme="midnight"] {
+        background: linear-gradient(135deg, #060719, #818cf8);
+      }
+      .theme-preview[data-theme="ocean"] {
+        background: linear-gradient(135deg, #031c22, #2dd4bf);
+      }
+      .theme-preview[data-theme="purple"] {
+        background: linear-gradient(135deg, #25103d, #f472b6);
+      }
+      .theme-preview[data-theme="amoled"] {
+        background: linear-gradient(135deg, #000, #333);
+      }
+      .theme-name {
+        display: block;
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 0.15px;
+      }
+      .theme-style {
+        display: block;
+        margin-top: 3px;
+        font-size: 8px;
+        color: var(--muted-2);
+      }
+      .setting-row {
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .setting-copy strong {
+        display: block;
+        font-size: 11.5px;
+      }
+      .setting-copy span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted-2);
+        font-size: 9px;
+      }
+      .settings-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .settings-action {
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.018);
+        color: var(--text);
+        text-align: left;
+        transition:
+          transform 0.18s ease,
+          border-color 0.18s ease,
+          background 0.18s ease;
+      }
+      .settings-action:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+        background: rgba(255, 255, 255, 0.045);
+      }
+      .settings-action.danger:hover {
+        border-color: var(--danger);
+      }
+      .settings-action strong {
+        display: block;
+        font-size: 10px;
+      }
+      .settings-action span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted-2);
+        font-size: 8px;
+      }
+      .settings-footer {
+        padding-top: 12px;
+        color: var(--muted-2);
+        font-size: 8px;
+        text-align: center;
+        opacity: 0.65;
+      }
+      @media (max-width: 700px) {
+        .theme-switcher {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .settings-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .settings-pro {
+        width: 760px;
+        max-width: calc(100vw - 28px);
+        padding: 20px;
+      }
+      .settings-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: rgba(127, 127, 127, 0.08);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 14px;
+      }
+      .settings-tab {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 8px 6px;
+        border-radius: 7px;
+        font-size: 9px;
+        cursor: pointer;
+      }
+      .settings-tab.active {
+        background: var(--accent);
+        color: var(--accent-contrast, #fff);
+      }
+      .settings-page {
+        display: none;
+        min-height: 300px;
+      }
+      .settings-page.active {
+        display: block;
+      }
+      .settings-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .select-setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 9px 10px;
+      }
+      .select-setting span {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .select-setting select,
+      .profile-manager select {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 7px;
+        font-size: 9px;
+      }
+      .profile-manager {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr auto auto;
+        gap: 7px;
+      }
+      .profile-manager input {
+        min-width: 0;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 8px;
+        font-size: 9px;
+      }
+      .settings-action-inline {
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 9px;
+      }
+      .settings-action-inline:hover {
+        border-color: var(--accent);
+      }
+      .settings-action-inline.danger:hover {
+        border-color: var(--danger);
+      }
+      .workspace-sub {
+        margin-top: 20px;
+      }
+      .layout-picker {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+      .layout-choice {
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 9px;
+      }
+      .layout-choice.active {
+        border-color: var(--accent);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .drop-hint {
+        margin-top: 14px;
+        padding: 10px;
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        color: var(--muted-2);
+        font-size: 9px;
+        text-align: center;
+      }
+      .settings-row-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        margin-top: 9px;
+      }
+      .settings-row-card strong {
+        display: block;
+        font-size: 10px;
+      }
+      .settings-row-card span {
+        display: block;
+        color: var(--muted-2);
+        font-size: 8px;
+        margin-top: 3px;
+      }
+      .mini-status {
+        padding: 4px 7px;
+        border-radius: 999px;
+        background: rgba(60, 220, 150, 0.12);
+        color: #67e8a6 !important;
+        font-size: 7px !important;
+      }
+      .lock-panel {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .lock-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+      }
+      .lock-status span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #67e8a6;
+      }
+      .lock-status span.on {
+        background: #f59e0b;
+      }
+      .lock-actions {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 7px;
+        margin-top: 10px;
+      }
+      .lock-actions input {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 8px;
+        font-size: 10px;
+      }
+      .usage-card {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .usage-card > div {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 14px;
+        text-align: center;
+      }
+      .usage-card strong {
+        display: block;
+        font-size: 18px;
+      }
+      .usage-card span {
+        display: block;
+        color: var(--muted-2);
+        font-size: 8px;
+        margin-top: 4px;
+      }
+      .profile-select {
+        max-width: 120px;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 7px 8px;
+        font-size: 9px;
+      }
+      .lock-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(18px);
+      }
+      .lock-overlay.hidden {
+        display: none;
+      }
+      .lock-card {
+        width: 300px;
+        padding: 30px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: 0 30px 100px rgba(0, 0, 0, 0.5);
+        text-align: center;
+      }
+      .lock-card .lock-icon {
+        font-size: 34px;
+        margin-bottom: 10px;
+      }
+      .lock-card h2 {
+        margin: 7px 0;
+        font-size: 20px;
+      }
+      .lock-card p {
+        color: var(--muted);
+        font-size: 10px;
+        margin: 0 0 15px;
+      }
+      .lock-card input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input, #111);
+        color: var(--text);
+        text-align: center;
+        letter-spacing: 5px;
+      }
+      .lock-card .primary-btn {
+        width: 100%;
+        margin-top: 9px;
+        justify-content: center;
+      }
+      .lock-card small {
+        display: block;
+        color: #ff6b6b;
+        min-height: 14px;
+        margin-top: 8px;
+        font-size: 8px;
+      }
+      .drag-overlay {
+        position: fixed;
+        inset: 12px;
+        z-index: 9998;
+        border: 2px dashed var(--accent);
+        border-radius: 18px;
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(8px);
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      .drag-overlay.hidden {
+        display: none;
+      }
+      .drag-overlay div {
+        padding: 20px 28px;
+        border-radius: 14px;
+        background: var(--panel);
+        font-size: 14px;
+      }
+      .apps-grid.layout-compact {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      .apps-grid.layout-large {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      }
+      @media (max-width: 720px) {
+        .settings-grid-2,
+        .profile-manager {
+          grid-template-columns: 1fr 1fr;
+        }
+        .settings-tabs {
+          overflow: auto;
+        }
+        .settings-tab {
+          min-width: 85px;
+        }
+        .lock-actions {
+          grid-template-columns: 1fr 1fr;
+        }
+        .lock-actions input {
+          grid-column: 1/-1;
+        }
+      }
+
+      html[data-animation="off"] *,
+      html[data-animation="off"] *::before,
+      html[data-animation="off"] *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      html[data-animation="subtle"] .app-card {
+        animation-duration: 0.25s !important;
+      }
+      html[data-animation="dynamic"] .app-card {
+        animation-duration: 0.55s !important;
+      }
+      html[data-animation="cinematic"] .app-card {
+        animation-duration: 0.9s !important;
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+      }
+      html[data-background="gradient"] body {
+        background-image: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.03),
+          transparent 45%,
+          rgba(255, 255, 255, 0.04)
+        );
+      }
+      html[data-background="aurora"] body {
+        background-image:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(120, 100, 255, 0.16),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 85% 30%,
+            rgba(0, 220, 190, 0.12),
+            transparent 25%
+          ),
+          radial-gradient(
+            circle at 50% 90%,
+            rgba(255, 90, 170, 0.1),
+            transparent 30%
+          );
+        background-size: 160% 160%;
+        animation: launcherAurora 12s ease-in-out infinite alternate;
+      }
+      html[data-background="grid"] body {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.035) 1px,
+            transparent 1px
+          );
+        background-size: 28px 28px;
+      }
+      @keyframes launcherAurora {
+        from {
+          background-position: 0% 20%;
+        }
+        to {
+          background-position: 100% 80%;
+        }
+      }
+    </style>
+
+    <style>
+      /* Refined motion and surfaces shared by every theme */
+      :root {
+        --motion-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        --motion-smooth: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        --motion-slow: 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      body {
+        transition: background-color var(--motion-slow), color var(--motion-slow);
+      }
+      .app-card, .quick-action, .tool-btn, .primary-btn, .secondary-btn,
+      .side-item, .theme-choice, .settings-action, .settings-action-inline,
+      .settings-row-card, .multi-launch-card, .search-box, .toolbar {
+        transition: transform var(--motion-smooth), opacity var(--motion-smooth),
+          background-color var(--motion-smooth), border-color var(--motion-smooth),
+          box-shadow var(--motion-smooth), color var(--motion-fast);
+      }
+      .app-card {
+        animation: cardReveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: calc(var(--card-index, 0) * 34ms);
+        will-change: transform, opacity;
+      }
+      .app-card:hover {
+        transform: translateY(-5px) scale(1.008);
+      }
+      .app-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 58%);
+        transition: opacity var(--motion-smooth);
+      }
+      .app-card:hover::after { opacity: 1; }
+      .brand-icon {
+        overflow: hidden;
+        transition: transform var(--motion-smooth), box-shadow var(--motion-smooth);
+      }
+      .brand-icon:hover {
+        transform: translateY(-1px) rotate(-2deg);
+        box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.28), inset 0 1px 0 rgba(255,255,255,.18);
+      }
+      .brand-icon img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+      }
+      .modal:not(.hidden) .modal-card {
+        animation: modalRise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .toast:not(.hidden) { animation: toastIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+      @keyframes cardReveal {
+        from { opacity: 0; transform: translateY(12px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes modalRise {
+        from { opacity: 0; transform: translateY(16px) scale(.975); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes toastIn {
+        from { opacity: 0; transform: translateY(8px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      html[data-animation="subtle"] .app-card { animation-duration: 360ms !important; }
+      html[data-animation="dynamic"] .app-card { animation-duration: 520ms !important; }
+      html[data-animation="cinematic"] .app-card { animation-duration: 720ms !important; }
+      html[data-animation="off"] .app-card,
+      html[data-animation="off"] .modal-card,
+      html[data-animation="off"] .toast { animation: none !important; }
+      .behavior-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      }
+      .behavior-card {
+        align-items: stretch; padding: 14px; border: 1px solid var(--border);
+        border-radius: 11px; background: rgba(255,255,255,.018);
+      }
+      .behavior-card > span { font-size: 11px; color: var(--text); font-weight: 650; }
+      .behavior-card > small { color: var(--muted-2); font-size: 8.5px; line-height: 1.4; }
+      .behavior-card select { margin-top: 9px; width: 100%; }
+      .behavior-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+      @media (max-width: 620px) { .behavior-grid { grid-template-columns: 1fr; } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">
+            <img src="images/icon.png" alt="App Launcher" draggable="false" />
+          </div>
+          <div>
+            <div class="brand-name">APP LAUNCHER</div>
+            <div class="brand-subtitle">Your workspace, one click away</div>
+          </div>
+        </div>
+
+        <div class="window-actions">
+          <button id="minimizeBtn" title="Minimize">−</button>
+          <button id="maximizeBtn" title="Maximize">□</button>
+          <button id="closeBtn" class="close" title="Close">×</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <button class="side-item active" data-filter="all">
+            <span>▦</span><span>All Apps</span><b id="allCount">0</b>
+          </button>
+          <button class="side-item" data-filter="favorites">
+            <span>★</span><span>Favorites</span><b id="favoriteCount">0</b>
+          </button>
+          <button class="side-item" data-filter="recent">
+            <span>◷</span><span>Recent</span>
+          </button>
+
+          <div class="sidebar-divider"></div>
+          <div class="side-title">WORKSPACE</div>
+
+          <button class="side-item" data-filter="development">
+            <span>⌘</span><span>Development</span>
+          </button>
+          <button class="side-item" data-filter="design">
+            <span>◇</span><span>Design</span>
+          </button>
+          <button class="side-item" data-filter="games">
+            <span>❖</span> <span>Games</span>
+          </button>
+          <button class="side-item" data-filter="office">
+            <span>▤</span><span>Office</span>
+          </button>
+          <button class="side-item" data-filter="other">
+            <span>●</span><span>Other</span>
+          </button>
+
+          <div class="sidebar-divider"></div>
+          <button id="settingsBtn" class="side-item">
+            <span>⚙</span><span>Settings</span>
+          </button>
+
+
+        </aside>
+
+        <main class="content">
+          <section class="hero">
+            <div>
+              <div class="eyebrow">APPLICATION HUB</div>
+              <h1>Good to see you.</h1>
+              <p>Launch your tools, games and everyday apps instantly.</p>
+              <div class="hero-hints">
+                <span>Ctrl K · Search</span><span>Ctrl N · Add app</span
+                ><span>Right-click · More</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button id="multiLaunchBtn" class="secondary-btn">
+                <span>※</span> Multi Launch</button
+              ><button id="addBtn" class="primary-btn">
+                <span>＋</span> Custom App
+              </button>
+            </div>
+          </section>
+
+          <section class="quick-launch-section">
+            <div class="section-heading quick-launch-heading">
+              <div>
+                <div class="eyebrow">QUICK ACCESS</div>
+                <h2>Quick Launch</h2>
+                <p>Open your most-used applications instantly.</p>
+              </div>
+              <button id="quickLaunchAdd" class="tool-btn">＋ Add App</button>
+            </div>
+            <div id="quickLaunchGrid" class="quick-launch-grid"></div>
+          </section>
+
+          <section class="toolbar">
+            <div class="search-box">
+              <span>⌕</span>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search applications..."
+                autocomplete="off" />
+              <kbd>Ctrl K</kbd>
+            </div>
+
+            <div class="toolbar-actions">
+              <select
+                id="profileSelect"
+                class="profile-select"
+                title="Workspace profile"></select>
+              <button id="sortBtn" class="tool-btn">⇅ <span>Sort</span></button>
+              <button id="viewBtn" class="tool-btn">▦ <span>View</span></button>
+            </div>
+          </section>
+
+          <section id="multiLaunchSection" class="multi-launch-section hidden">
+            <div class="section-heading">
+              <div>
+                <div class="eyebrow">GROUP LAUNCH</div>
+                <h2>Multi Launch</h2>
+              </div>
+              <button id="multiLaunchInlineAdd" class="tool-btn">＋ New</button>
+            </div>
+            <div id="multiLaunchGrid" class="multi-launch-grid"></div>
+          </section>
+          <section id="appsGrid" class="apps-grid"></section>
+
+          <section id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">⌘</div>
+            <h2>No applications here</h2>
+            <p>
+              Add an EXE, BAT, CMD, LNK, MSI or another Windows application.
+            </p>
+            <button id="emptyAddBtn" class="primary-btn">＋ Custom App</button>
+          </section>
+        </main>
+      </div>
+
+      <div id="settingsModal" class="modal hidden">
+        <div class="modal-card settings-card settings-pro">
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">PREFERENCES</div>
+              <h2>Settings</h2>
+            </div>
+            <button id="settingsClose">×</button>
+          </div>
+
+          <div class="settings-tabs">
+            <button class="settings-tab active" data-tab="appearance">
+              Appearance
+            </button>
+            <button class="settings-tab" data-tab="workspace">Workspace</button>
+            <button class="settings-tab" data-tab="behavior">Behavior</button>
+            <button class="settings-tab" data-tab="security">Security</button>
+            <button class="settings-tab" data-tab="data">Data</button>
+          </div>
+
+          <section class="settings-page active" data-page="appearance">
+            <div class="settings-label">
+              <strong>Theme</strong
+              ><span>Each theme has its own visual language</span>
+            </div>
+            <div class="theme-switcher">
+              <button data-theme="classic" class="theme-choice">
+                <i class="theme-preview" data-theme="classic"></i
+                ><span
+                  ><b class="theme-name">Sepia Atelier</b
+                  ><small class="theme-style">Heritage · Warm</small></span
+                >
+              </button>
+              <button data-theme="light" class="theme-choice">
+                <i class="theme-preview" data-theme="light"></i
+                ><span
+                  ><b class="theme-name">Paper Bloom</b
+                  ><small class="theme-style">Bright · Soft</small></span
+                >
+              </button>
+              <button data-theme="dark" class="theme-choice">
+                <i class="theme-preview" data-theme="dark"></i
+                ><span
+                  ><b class="theme-name">Neon Circuit</b
+                  ><small class="theme-style">Cyber · Terminal</small></span
+                >
+              </button>
+              <button data-theme="normal" class="theme-choice">
+                <i class="theme-preview" data-theme="normal"></i
+                ><span
+                  ><b class="theme-name">Skyline Blue</b
+                  ><small class="theme-style">Modern · Clean</small></span
+                >
+              </button>
+              <button data-theme="elegant" class="theme-choice">
+                <i class="theme-preview" data-theme="elegant"></i
+                ><span
+                  ><b class="theme-name">Velvet Gallery</b
+                  ><small class="theme-style">Editorial · Luxury</small></span
+                >
+              </button>
+              <button data-theme="midnight" class="theme-choice">
+                <i class="theme-preview" data-theme="midnight"></i
+                ><span
+                  ><b class="theme-name">Nocturne Indigo</b
+                  ><small class="theme-style">Night · Cosmic</small></span
+                >
+              </button>
+              <button data-theme="ocean" class="theme-choice">
+                <i class="theme-preview" data-theme="ocean"></i
+                ><span
+                  ><b class="theme-name">Tidal Glass</b
+                  ><small class="theme-style">Glass · Fluid</small></span
+                >
+              </button>
+              <button data-theme="purple" class="theme-choice">
+                <i class="theme-preview" data-theme="purple"></i
+                ><span
+                  ><b class="theme-name">Violet Flux</b
+                  ><small class="theme-style">Future · Creative</small></span
+                >
+              </button>
+              <button data-theme="amoled" class="theme-choice">
+                <i class="theme-preview" data-theme="amoled"></i
+                ><span
+                  ><b class="theme-name">Obsidian</b
+                  ><small class="theme-style">AMOLED · Minimal</small></span
+                >
+              </button>
+            </div>
+            <div class="settings-grid-2">
+              <label class="select-setting"
+                ><span>Animation</span
+                ><select id="animationSelect">
+                  <option value="off">Off</option>
+                  <option value="subtle">Subtle</option>
+                  <option value="dynamic">Dynamic</option>
+                  <option value="cinematic">Cinematic</option>
+                </select></label
+              >
+              <label class="select-setting"
+                ><span>Background</span
+                ><select id="backgroundSelect">
+                  <option value="theme">Theme Default</option>
+                  <option value="gradient">Gradient</option>
+                  <option value="aurora">Aurora</option>
+                  <option value="grid">Grid</option>
+                </select></label
+              >
+            </div>
+          </section>
+
+          <section class="settings-page" data-page="workspace">
+            <div class="settings-label">
+              <strong>Profiles</strong
+              ><span>Switch between different app workspaces</span>
+            </div>
+            <div class="profile-manager">
+              <select id="settingsProfileSelect"></select>
+              <input
+                id="profileNameInput"
+                placeholder="New profile name"
+                maxlength="32" />
+              <button id="createProfileBtn" class="settings-action-inline">
+                Create Profile
+              </button>
+              <button
+                id="deleteProfileBtn"
+                class="settings-action-inline danger">
+                Delete Profile
+              </button>
+              <button id="customAppBtn" class="settings-action-inline accent">
+                ＋ Custom App
+              </button>
+            </div>
+            <div class="settings-label workspace-sub">
+              <strong>Layout</strong><span>Control card density</span>
+            </div>
+            <div class="layout-picker">
+              <button data-layout="comfortable" class="layout-choice active">
+                Comfortable
+              </button>
+              <button data-layout="compact" class="layout-choice">
+                Compact
+              </button>
+              <button data-layout="large" class="layout-choice">Large</button>
+            </div>
+            <div class="drop-hint">
+              Drop an EXE, LNK, BAT or CMD anywhere in the launcher to add it
+              instantly.
+            </div>
+          </section>
+
+          <section class="settings-page" data-page="behavior">
+            <div class="settings-label behavior-heading">
+              <strong>Launch Behavior</strong>
+              <span>Choose what happens to the launcher after launching</span>
+            </div>
+            <div class="behavior-grid">
+              <label class="select-setting behavior-card">
+                <span>Applications</span>
+                <small>EXE, LNK, BAT, CMD and other apps</small>
+                <select id="appLaunchBehavior">
+                  <option value="none">Do nothing</option>
+                  <option value="close">Close after launch</option>
+                  <option value="minimize">Minimize after launch</option>
+                </select>
+              </label>
+              <label class="select-setting behavior-card">
+                <span>Games</span>
+                <small>Apps categorized as Games</small>
+                <select id="gameLaunchBehavior">
+                  <option value="none">Do nothing</option>
+                  <option value="close">Close after launch</option>
+                  <option value="minimize">Minimize after launch</option>
+                </select>
+              </label>
+            </div>
+            <div class="settings-row-card">
+              <div>
+                <strong>Global Quick Launch</strong
+                ><span
+                  >Press the shortcut from anywhere to bring App Launcher
+                  forward.</span
+                >
+              </div>
+              <kbd>Ctrl + Space</kbd>
+            </div>
+            <div class="settings-row-card">
+              <div>
+                <strong>Recent & Usage</strong
+                ><span
+                  >Launch counts and last-used data power the Recent view.</span
+                >
+              </div>
+              <span class="mini-status">ACTIVE</span>
+            </div>
+          </section>
+
+          <section class="settings-page" data-page="security">
+            <div class="settings-label">
+              <strong>Launcher Lock</strong
+              ><span>Require a PIN before the launcher can be used</span>
+            </div>
+            <div class="lock-panel">
+              <div class="lock-status">
+                <span id="lockStatusDot"></span
+                ><strong id="lockStatusText">Unlocked</strong>
+              </div>
+              <div class="lock-actions">
+                <input
+                  id="pinInput"
+                  inputmode="numeric"
+                  maxlength="8"
+                  placeholder="4–8 digit PIN" /><button
+                  id="setPinBtn"
+                  class="settings-action-inline">
+                  Set PIN</button
+                ><button
+                  id="removePinBtn"
+                  class="settings-action-inline danger">
+                  Remove
+                </button>
+              </div>
+            </div>
+            <div class="drop-hint">
+              Your PIN is stored as a one-way hash and is never shown back in
+              the UI.
+            </div>
+          </section>
+
+          <section class="settings-page" data-page="data">
+            <div class="settings-actions">
+              <button id="resetSettingsBtn" class="settings-action danger">
+                <strong>Reset Settings</strong
+                ><span>Restore preferences to defaults</span>
+              </button>
+              <button id="clearCacheBtn" class="settings-action">
+                <strong>Clear Cache</strong
+                ><span>Remove cached icons and temporary UI data</span>
+              </button>
+            </div>
+            <div class="usage-card">
+              <div>
+                <strong id="usageTotal">0</strong><span>Total launches</span>
+              </div>
+              <div>
+                <strong id="usageApps">0</strong><span>Tracked apps</span>
+              </div>
+              <div>
+                <strong id="usageRecent">0</strong><span>Used this week</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="settings-footer">
+            Preferences save automatically · App data stays untouched
+          </div>
+        </div>
+      </div>
+
+      <div id="lockOverlay" class="lock-overlay hidden">
+        <div class="lock-card">
+          <div class="lock-icon">⌁</div>
+          <div class="eyebrow">APP LAUNCHER</div>
+          <h2>Launcher Locked</h2>
+          <p>Enter your PIN to continue.</p>
+          <input
+            id="unlockPin"
+            inputmode="numeric"
+            maxlength="8"
+            type="password"
+            placeholder="PIN" />
+          <button id="unlockBtn" class="primary-btn">Unlock</button>
+          <small id="unlockError"></small>
+        </div>
+      </div>
+
+      <div id="dragOverlay" class="drag-overlay hidden">
+        <div>＋ Drop application to add</div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div id="contextMenu" class="context-menu">
+      <button data-action="launch">▶ Launch</button>
+      <button data-action="favorite">★ Favorite</button>
+      <button data-action="rename">✎ Rename</button>
+      <button data-action="icon">▣ Change Icon</button>
+      <button data-action="folder">↗ Open Location</button>
+      <button data-action="profile-add">＋ Add to Profile</button>
+      <button data-action="profile-remove">− Remove from Profile</button>
+      <div></div>
+      <button data-action="delete" class="danger">✕ Delete</button>
+    </div>
+
+    <div id="multiLaunchModal" class="modal hidden">
+      <div class="modal-card multi-launch-editor">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">GROUP LAUNCH</div>
+            <h2>Multi App Launch</h2>
+            <p class="settings-intro">
+              Create one launcher icon that starts every selected application.
+            </p>
+          </div>
+          <button id="multiLaunchClose">×</button>
+        </div>
+        <div class="form-group">
+          <label>Name</label
+          ><input
+            id="multiLaunchName"
+            maxlength="40"
+            placeholder="e.g. Web Development" />
+        </div>
+        <div class="multi-picker-title">
+          <strong>Select applications</strong
+          ><span>Choose two or more for a group</span>
+        </div>
+        <div id="multiLaunchPicker" class="multi-launch-picker"></div>
+        <div class="modal-actions">
+          <button id="multiLaunchDelete" class="secondary-btn danger hidden">
+            Delete</button
+          ><span></span
+          ><button id="multiLaunchCancel" class="secondary-btn">Cancel</button
+          ><button id="multiLaunchSave" class="primary-btn">
+            Create Multi Launch
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="renameModal" class="modal hidden">
+      <div class="modal-card rename-card">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">RENAME</div>
+            <h2>Rename Application</h2>
+          </div>
+          <button id="renameClose">×</button>
+        </div>
+
+        <div class="form-group">
+          <label>Name</label>
+          <input id="renameInput" placeholder="Application name" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="renameCancel" class="secondary-btn">Cancel</button>
+          <button id="renameSave" class="primary-btn">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow">NEW APPLICATION</div>
+            <h2>Add to Launcher</h2>
+          </div>
+          <button id="modalClose">×</button>
+        </div>
+
+        <div class="form-group">
+          <label>Application</label>
+          <div class="file-picker">
+            <input
+              id="appPath"
+              readonly
+              placeholder="Select an application..." />
+            <button id="browseBtn">Browse</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Name</label>
+          <input id="appName" placeholder="Application name" />
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <select id="appCategory">
+            <option value="other">Other</option>
+            <option value="development">Development</option>
+            <option value="design">Design</option>
+            <option value="games">Games</option>
+            <option value="office">Office</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Custom icon <span>(optional)</span></label>
+          <button id="iconBtn" class="secondary-btn">Choose Image</button>
+          <div id="iconPreview" class="icon-preview"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelBtn" class="secondary-btn">Cancel</button>
+          <button id="saveBtn" class="primary-btn">Add Application</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

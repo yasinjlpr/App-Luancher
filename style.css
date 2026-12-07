@@ -1,0 +1,19 @@
+/* App Launcher theme selector */
+.settings-card {
+  width: 560px;
+  max-width: calc(100vw - 30px);
+}
+.theme-switcher {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.theme-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+.theme-dot {
+  flex: 0 0 12px;
+}

@@ -1,0 +1,62 @@
+{
+  "name": "app-launcher",
+  "version": "1.9.0",
+  "description": "A modular Windows-first desktop application launcher built with Electron.",
+  "main": "main.js",
+  "author": "Yasin",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check renderer.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.yasin.applauncher",
+    "productName": "App Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist{,/**/*}",
+      "!node_modules/.cache{,/**/*}",
+      "!*.zip"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "App-Launcher-${version}-Setup.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "asar": true,
+    "compression": "normal",
+    "artifactName": "App-Launcher-${version}-Setup.${ext}"
+  },
+  "allowScripts": {
+    "electron@37.10.3": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "keywords": [
+    "electron",
+    "desktop",
+    "launcher",
+    "windows",
+    "productivity",
+    "application-manager"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
