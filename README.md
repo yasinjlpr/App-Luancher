@@ -21,7 +21,7 @@ Keep your favorite applications organized in one place, access them quickly, and
 
 Get the latest version of App Launcher from the releases page:
 
-### [⬇️ Download App Launcher](YOUR_RELEASE_DOWNLOAD_LINK)
+### [⬇️ Download App Launcher](https://github.com/yasinjlpr/App-Luancher/releases/download/1.9.0/App.Launcher.1.9.0.rar)
 
 Download the latest release and choose the Windows installer.
 
